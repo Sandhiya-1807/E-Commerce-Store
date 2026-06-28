@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Product - The Cozy Corner</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #f5f5f5; }
+
+    nav {
+      background: #333;
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    nav h1 { font-size: 20px; }
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin-left: 20px;
+    }
+    nav a:hover { color: #4CAF50; }
+
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    .product-card {
+      background: white;
+      border-radius: 15px;
+      padding: 30px;
+      display: flex;
+      gap: 40px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .product-card img {
+      width: 350px;
+      height: 350px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .product-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    .product-info h2 {
+      font-size: 28px;
+      color: #333;
+    }
+
+    .product-info p {
+      color: #666;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .price {
+      font-size: 32px;
+      font-weight: bold;
+      color: #4CAF50;
+    }
+
+    .stock {
+      color: #999;
+      font-size: 14px;
+    }
+
+    .add-btn {
+      padding: 15px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+    .add-btn:hover { background: #45a049; }
+
+    .back-btn {
+      display: inline-block;
+      margin-bottom: 20px;
+      color: #333;
+      text-decoration: none;
+      font-size: 15px;
+    }
+    .back-btn:hover { color: #4CAF50; }
+
+    #message {
+      color: green;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+
+    #loading {
+      text-align: center;
+      padding: 50px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <h1>🕯️✨ The Cozy Corner</h1>
+    <div>
+      <a href="index.html">🛍️ Shop</a>
+      <a href="cart.html">🛒 Cart</a>
+      <a href="#" onclick="logout()">Logout</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <a href="index.html" class="back-btn">← Back to Shop</a>
+    <div id="loading">Loading product...</div>
+    <div class="product-card" id="product-card" style="display:none">
+      <img id="product-image" src="" alt="Product Image">
+      <div class="product-info">
+        <h2 id="product-name"></h2>
+        <p id="product-description"></p>
+        <div class="price">₹<span id="product-price"></span></div>
+        <p class="stock">In Stock: <span id="product-stock"></span> items</p>
+        <button class="add-btn" onclick="addToCart()">
+          🛒 Add to Cart
+        </button>
+        <p id="message"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Check login
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = 'login.html';
+
+    // Get product ID from URL
+    const params = new URLSearchParams(window.location.search);
+    const productId = params.get('id');
+
+    let currentProduct = null;
+
+    // Fetch product details
+    async function loadProduct() {
+      const res = await fetch(`http://localhost:3000/api/products/${productId}`);
+      const product = await res.json();
+
+      currentProduct = product;
+
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('product-card').style.display = 'flex';
+
+      document.getElementById('product-image').src = product.image || 'https://via.placeholder.com/350';
+      document.getElementById('product-name').innerText = product.name;
+      document.getElementById('product-description').innerText = product.description || 'No description available';
+      document.getElementById('product-price').innerText = product.price;
+      document.getElementById('product-stock').innerText = product.stock;
+    }
+
+    // Add to cart
+    function addToCart() {
+      const cart = JSON.parse(localStorage.getItem('cart')) || [];
+      cart.push({
+        id: currentProduct._id,
+        name: currentProduct.name,
+        price: currentProduct.price
+      });
+      localStorage.setItem('cart', JSON.stringify(cart));
+      document.getElementById('message').innerText = '✅ Added to cart!';
+      setTimeout(() => {
+        document.getElementById('message').innerText = '';
+      }, 2000);
+    }
+
+    // Logout
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('cart');
+      window.location.href = 'login.html';
+    }
+
+    loadProduct();
+  </script>
+</body>
+</html>
